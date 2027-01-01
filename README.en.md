@@ -33,7 +33,7 @@ My teammates added objects and content on top of the structure I designed myself
 | Team | 5 people, team lead |
 | Environment | Unity (2022.3 LTS → 6.3 LTS), C#, Windows, Android |
 
-**Preview Code:** ['GridObject'](src/Objects/GridObject.cs) common base for objects · ['BallController'](src/Ball/BallController.cs) ball movement logic · ['MapLoader'](src/InGame/MapLoader.cs) map switching logic
+**Preview Code:** [`GridObject`](src/Objects/GridObject.cs) common base for objects · [`BallController`](src/Ball/BallController.cs) ball movement logic · [`MapLoader`](src/InGame/MapLoader.cs) map switching logic
 
 > This repository contains only part of the code from the actual project repository.
 >
@@ -120,8 +120,8 @@ These are decisions where I changed an AI draft or suggestion instead of using i
 |---|---|---|
 | A separate UI controller for each UI element | One UI controller per scene | To keep responsibility for screen changes in one place |
 | Only some objects implement the movement interface | Every object implements the movement and state interfaces | So the ball can treat every object the same way |
-| The map loader also holds the map list | The list is separated into 'MapContainer' | To spread out the loader's responsibilities |
-| The validator calculates in fast, cell-sized steps | It calculates in 'FixedUpdate' steps | Projectile timing also has to match consistently |
+| The map loader also holds the map list | The list is separated into `MapContainer` | To spread out the loader's responsibilities |
+| The validator calculates in fast, cell-sized steps | It calculates in `FixedUpdate` steps | Projectile timing also has to match consistently |
 
 ## Working with AI
 
@@ -188,19 +188,19 @@ flowchart LR
   Obj -->|Registers| Map
 ```
 
-- **The ball follows rules shared by all objects.** ['IBallMovementChanger'](src/Ball/IBallMovementChanger.cs) changes movement, and ['IBallStateChanger'](src/Ball/IBallStateChanger.cs) changes states such as collecting a star or dying. The movement direction is passed in ['BallMovement'](src/Ball/BallMovement.cs). This is the structure at the time of the published code, and the exceptions are described in "Retrospective and Next Steps".
+- **The ball follows rules shared by all objects.** [`IBallMovementChanger`](src/Ball/IBallMovementChanger.cs) changes movement, and [`IBallStateChanger`](src/Ball/IBallStateChanger.cs) changes states such as collecting a star or dying. The movement direction is passed in [`BallMovement`](src/Ball/BallMovement.cs). This is the structure at the time of the published code, and the exceptions are described in "Retrospective and Next Steps".
 
-- **Override only the minimum.** ['GridObject'](src/Objects/GridObject.cs) provides the default behavior. ['WallObject'](src/Objects/WallObject.cs), which I gave teammates as an example, overrides only two members.
+- **Override only the minimum.** [`GridObject`](src/Objects/GridObject.cs) provides the default behavior. [`WallObject`](src/Objects/WallObject.cs), which I gave teammates as an example, overrides only two members.
 
-- **Consistent movement.** ['BallController'](src/Ball/BallController.cs) uses 'FixedUpdate' to decide when to align, and centers the ball in the cell each time it touches an object. To back this up, the [map validator](#2-finding-unintended-solutions) ran the same placement 10 times on an actual game map, and every result matched.
+- **Consistent movement.** [`BallController`](src/Ball/BallController.cs) uses `FixedUpdate` to decide when to align, and centers the ball in the cell each time it touches an object. To back this up, the [map validator](#2-finding-unintended-solutions) ran the same placement 10 times on an actual game map, and every result matched.
 
-- **Tile-based prefabs.** ['ObjectTile'](src/Objects/ObjectTile.cs) creates the working prefab at runtime, and ['PlaceableTile'](src/Objects/PlaceableTile.cs) can be used in its place as is. For 3D visuals, the game reads each tile and loads the matching asset at that position.
+- **Tile-based prefabs.** [`ObjectTile`](src/Objects/ObjectTile.cs) creates the working prefab at runtime, and [`PlaceableTile`](src/Objects/PlaceableTile.cs) can be used in its place as is. For 3D visuals, the game reads each tile and loads the matching asset at that position.
 
 | Tiles painted in the editor | The same map at runtime |
 |:---:|:---:|
 | <img src="docs/images/tilemap.png" width="400" alt="A map made in the Unity editor by painting path, star, and anvil tiles. Cells where objects cannot be placed are marked with a red X"> | <img src="docs/images/run.png" width="400" alt="The same map at runtime, with the 3D path, stars, and anvil created"> |
 
-Tile images are visible only while making a map. At runtime, the prefabs created from the tiles are shown instead. In the current game, 'ObjectTile' shows its image only during editing, and 'MapRoot' turns off tilemap rendering at runtime.
+Tile images are visible only while making a map. At runtime, the prefabs created from the tiles are shown instead. In the current game, `ObjectTile` shows its image only during editing, and `MapRoot` turns off tilemap rendering at runtime.
 
 A red X marks a cell where objects cannot be placed.
 
@@ -220,7 +220,7 @@ src/
 
 - **Comparison:** If each map scene also contains the UI, every map scene has to be edited whenever the UI changes. If only the map is loaded separately, the UI and the ball can be managed in one place.
 
-- **Solution:** I decided to split the maps into separate scenes, and chose the additive loading suggested by AI after comparing it with other approaches. Claude wrote ['MapLoader'](src/InGame/MapLoader.cs), which loads and unloads only the map scenes.
+- **Solution:** I decided to split the maps into separate scenes, and chose the additive loading suggested by AI after comparing it with other approaches. Claude wrote [`MapLoader`](src/InGame/MapLoader.cs), which loads and unloads only the map scenes.
 
 - **Result:** The game logic stayed in 2D, so we kept using the existing object scripts. As of December 21, 2026, this structure manages 75 map scenes across 5 worlds.
 
@@ -230,7 +230,7 @@ src/
 
 - **Pass criteria:** I decided that a map fails if it has no solution or has two or more, and planned an editor tool that checks every placement.
 
-- **Recheck:** Solutions found by the simulator are run again with Unity physics, and if even one differs, the result is "undetermined". Using 'FixedUpdate' as the calculation step, so that projectile timing also matches, was my decision too.
+- **Recheck:** Solutions found by the simulator are run again with Unity physics, and if even one differs, the result is "undetermined". Using `FixedUpdate` as the calculation step, so that projectile timing also matches, was my decision too.
 
 - **Implementation:** AI implemented the simulator, which is separate from Unity, and the search algorithm.
 
@@ -244,18 +244,18 @@ This is the validation result for an actual game map. It passed because it has o
 
 - **Problem:** After a run was stopped, switches stayed on and blocks stayed where they had been moved. Even with the same placement, the next run could give a different result.
 
-- **Cause:** The base class 'GridObject' had methods to save and restore the state from before a run, but four object types (switch, toggle block, shift block, laser) did not override them.
+- **Cause:** The base class `GridObject` had methods to save and restore the state from before a run, but four object types (switch, toggle block, shift block, laser) did not override them.
 
 - **Solution:** Claude wrote the code that lets these four types save and restore their own state, and I applied it.
 
-- **Lesson:** The default behavior in the base structure I had set was empty, so a missing implementation caused no error. Convenient defaults can hide missing implementations.
+- **Lesson:** The missing implementation caused no error, so it took time to find and fix it afterward. Even when an implementation looks complete, careful verification is needed to find unexpected bugs.
 
 ## Retrospective and Next Steps
 
-- **The ball directly checks the type of some objects.** This came about as the number of objects and the development period grew. It is a code smell that departs from the original structure built on a single interface. In the current game, 'BallController' has code that identifies reflectors, breakable walls, and portals and pipes without going through the interface. The next step is to refactor it back to the common interface.
+- **The ball directly checks the type of some objects.** This came about as the number of objects and the development period grew. It is a code smell that departs from the original structure built on a single interface. In the current game, `BallController` has code that identifies reflectors, breakable walls, and portals and pipes without going through the interface. The next step is to refactor it back to the common interface.
 
 - **The validator made by AI has to be updated separately.** It has fallen out of step with the game after a rule change. I plan to move to a structure where the rules are shared from one place.
 
 ---
 
-Code comments are in Korean, and the version of each file is listed in ['SOURCES.md'](SOURCES.md). The code is for viewing only and may not be copied, modified, or distributed without permission. Rights to the team project belong to each contributor.
+Code comments are in Korean, and the version of each file is listed in [`SOURCES.md`](SOURCES.md). The code is for viewing only and may not be copied, modified, or distributed without permission. Rights to the team project belong to each contributor.
